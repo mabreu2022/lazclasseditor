@@ -1,0 +1,21 @@
+# Lazarus & Free Pascal build outputs
+**/lib/
+**/backup/
+*.o
+*.ppu
+*.a
+*.or
+*.rsj
+*.rst
+*.compiled
+*.bak
+*.exe
+*.dll
+*.so
+*.dylib
+*.dbg
+*.lps
+
+# Local Lazarus IDE cache files
+packagefiles.xml
+lazclassarchitect.ini

@@ -1,0 +1,1272 @@
+object frmLazClassArchitect: TfrmLazClassArchitect
+  Left = 180
+  Height = 700
+  Top = 100
+  Width = 1020
+  Caption = 'LazClassArchitect - Class Designer & Firebird 5.0 Reverse Engineering'
+  ClientHeight = 700
+  ClientWidth = 1020
+  Constraints.MinHeight = 560
+  Constraints.MinWidth = 860
+  Position = poScreenCenter
+  OnClose = FormClose
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  object pgcMain: TPageControl
+    Left = 0
+    Height = 652
+    Top = 0
+    Width = 1020
+    ActivePage = tsClassDesigner
+    Align = alClient
+    TabIndex = 0
+    TabOrder = 0
+    OnChange = pgcMainChange
+    object tsClassDesigner: TTabSheet
+      Caption = '1. Designer Visual de Classes'
+      ClientHeight = 624
+      ClientWidth = 1012
+      object pnlClassHeader: TPanel
+        Left = 0
+        Height = 82
+        Top = 0
+        Width = 1012
+        Align = alTop
+        BevelOuter = bvNone
+        ClientHeight = 82
+        ClientWidth = 1012
+        TabOrder = 0
+        object lblActiveUnitClasses: TLabel
+          Left = 10
+          Height = 15
+          Top = 12
+          Width = 118
+          Caption = 'Classes da Unit Ativa:'
+        end
+        object cmbExistingClasses: TComboBox
+          Left = 132
+          Height = 23
+          Top = 8
+          Width = 220
+          ItemHeight = 15
+          Style = csDropDownList
+          TabOrder = 0
+          OnSelect = cmbExistingClassesSelect
+        end
+        object btnInspectActiveUnit: TButton
+          Left = 360
+          Height = 25
+          Top = 7
+          Width = 230
+          Caption = 'Ler Unit Ativa (CodeTools)'
+          TabOrder = 1
+          OnClick = btnInspectActiveUnitClick
+        end
+        object btnNewClassModel: TButton
+          Left = 598
+          Height = 25
+          Top = 7
+          Width = 140
+          Caption = '+ Nova Classe'
+          TabOrder = 2
+          OnClick = btnNewClassModelClick
+        end
+        object lblClassName: TLabel
+          Left = 10
+          Height = 15
+          Top = 48
+          Width = 90
+          Caption = 'Nome da Classe:'
+        end
+        object edtClassName: TEdit
+          Left = 106
+          Height = 23
+          Top = 44
+          Width = 175
+          TabOrder = 3
+          Text = 'TCliente'
+          OnChange = edtClassHeaderChange
+        end
+        object lblEntityKind: TLabel
+          Left = 294
+          Height = 15
+          Top = 48
+          Width = 27
+          Caption = 'Tipo:'
+        end
+        object cmbEntityKind: TComboBox
+          Left = 328
+          Height = 23
+          Top = 44
+          Width = 110
+          ItemHeight = 15
+          ItemIndex = 0
+          Items.Strings = (
+            'Class'
+            'Interface'
+          )
+          Style = csDropDownList
+          TabOrder = 4
+          Text = 'Class'
+          OnChange = edtClassHeaderChange
+        end
+        object lblAncestor: TLabel
+          Left = 452
+          Height = 15
+          Top = 48
+          Width = 65
+          Caption = 'Herança de:'
+        end
+        object edtAncestorName: TEdit
+          Left = 524
+          Height = 23
+          Top = 44
+          Width = 150
+          TabOrder = 5
+          Text = 'TObject'
+          OnChange = edtClassHeaderChange
+        end
+        object lblInterfaces: TLabel
+          Left = 688
+          Height = 15
+          Top = 48
+          Width = 95
+          Caption = 'Interfaces / GUID:'
+        end
+        object edtImplementedInterfaces: TEdit
+          Left = 790
+          Height = 23
+          Top = 44
+          Width = 210
+          TabOrder = 6
+          OnChange = edtClassHeaderChange
+        end
+      end
+      object pnlDesignerBody: TPanel
+        Left = 0
+        Height = 542
+        Top = 82
+        Width = 1012
+        Align = alClient
+        BevelOuter = bvNone
+        ClientHeight = 542
+        ClientWidth = 1012
+        TabOrder = 1
+        object grpProperties: TGroupBox
+          Left = 0
+          Height = 265
+          Top = 0
+          Width = 1012
+          Align = alTop
+          Caption = 'Propriedades && Campos Privados (Getters / Setters Automáticos)'
+          ClientHeight = 245
+          ClientWidth = 1008
+          TabOrder = 0
+          object lvProperties: TListView
+            Left = 6
+            Height = 171
+            Top = 4
+            Width = 996
+            Align = alClient
+            BorderSpacing.Around = 4
+            Columns = <
+              item
+                Caption = 'Propriedade'
+                Width = 170
+              end
+              item
+                Caption = 'Tipo Pascal'
+                Width = 130
+              end
+              item
+                Caption = 'Visibilidade'
+                Width = 100
+              end
+              item
+                Caption = 'Leitura (Read)'
+                Width = 180
+              end
+              item
+                Caption = 'Escrita (Write)'
+                Width = 180
+              end
+              item
+                Caption = 'Mapeamento DB / PK'
+                Width = 210
+              end
+            >
+            GridLines = True
+            ReadOnly = True
+            RowSelect = True
+            TabOrder = 0
+            ViewStyle = vsReport
+            OnSelectItem = lvPropertiesSelectItem
+          end
+          object pnlPropEditor: TPanel
+            Left = 0
+            Height = 66
+            Top = 179
+            Width = 1008
+            Align = alBottom
+            BevelOuter = bvNone
+            ClientHeight = 66
+            ClientWidth = 1008
+            TabOrder = 1
+            object lblPropName: TLabel
+              Left = 8
+              Height = 15
+              Top = 6
+              Width = 36
+              Caption = 'Nome:'
+            end
+            object edtPropName: TEdit
+              Left = 8
+              Height = 23
+              Top = 24
+              Width = 150
+              TabOrder = 0
+              Text = 'Codigo'
+            end
+            object lblPropType: TLabel
+              Left = 166
+              Height = 15
+              Top = 6
+              Width = 63
+              Caption = 'Tipo Pascal:'
+            end
+            object cmbPropType: TComboBox
+              Left = 166
+              Height = 23
+              Top = 24
+              Width = 135
+              ItemHeight = 15
+              Items.Strings = (
+                'Integer'
+                'Int64'
+                'SmallInt'
+                'string'
+                'Currency'
+                'Double'
+                'Single'
+                'Boolean'
+                'TDateTime'
+                'TDate'
+                'TTime'
+                'TBytes'
+                'TStringList'
+                'Variant'
+              )
+              TabOrder = 1
+              Text = 'Integer'
+            end
+            object lblPropVis: TLabel
+              Left = 310
+              Height = 15
+              Top = 6
+              Width = 63
+              Caption = 'Visibilidade:'
+            end
+            object cmbPropVisibility: TComboBox
+              Left = 310
+              Height = 23
+              Top = 24
+              Width = 100
+              ItemHeight = 15
+              ItemIndex = 2
+              Items.Strings = (
+                'private'
+                'protected'
+                'public'
+                'published'
+              )
+              Style = csDropDownList
+              TabOrder = 2
+              Text = 'public'
+            end
+            object lblPropRead: TLabel
+              Left = 418
+              Height = 15
+              Top = 6
+              Width = 73
+              Caption = 'Leitura (read):'
+            end
+            object cmbPropReadKind: TComboBox
+              Left = 418
+              Height = 23
+              Top = 24
+              Width = 130
+              ItemHeight = 15
+              ItemIndex = 0
+              Items.Strings = (
+                'Field (F...)'
+                'Method (Get...)'
+                'Sem Leitura'
+              )
+              Style = csDropDownList
+              TabOrder = 3
+              Text = 'Field (F...)'
+            end
+            object lblPropWrite: TLabel
+              Left = 556
+              Height = 15
+              Top = 6
+              Width = 75
+              Caption = 'Escrita (write):'
+            end
+            object cmbPropWriteKind: TComboBox
+              Left = 556
+              Height = 23
+              Top = 24
+              Width = 130
+              ItemHeight = 15
+              ItemIndex = 0
+              Items.Strings = (
+                'Field (F...)'
+                'Method (Set...)'
+                'Somente Leitura'
+              )
+              Style = csDropDownList
+              TabOrder = 4
+              Text = 'Field (F...)'
+            end
+            object btnAddUpdateProp: TButton
+              Left = 696
+              Height = 27
+              Top = 22
+              Width = 190
+              Caption = '+ Adicionar / Atualizar'
+              TabOrder = 5
+              OnClick = btnAddUpdatePropClick
+            end
+            object btnDeleteProp: TButton
+              Left = 894
+              Height = 27
+              Top = 22
+              Width = 104
+              Caption = 'Remover'
+              TabOrder = 6
+              OnClick = btnDeletePropClick
+            end
+          end
+        end
+        object splDesigner: TSplitter
+          Cursor = crVSplit
+          Left = 0
+          Height = 5
+          Top = 265
+          Width = 1012
+          Align = alTop
+          ResizeAnchor = akTop
+        end
+        object grpMethods: TGroupBox
+          Left = 0
+          Height = 272
+          Top = 270
+          Width = 1012
+          Align = alClient
+          Caption = 'Métodos, Construtores, Destrutores && Assinaturas'
+          ClientHeight = 252
+          ClientWidth = 1008
+          TabOrder = 2
+          object lvMethods: TListView
+            Left = 6
+            Height = 178
+            Top = 4
+            Width = 996
+            Align = alClient
+            BorderSpacing.Around = 4
+            Columns = <
+              item
+                Caption = 'Nome do Método'
+                Width = 170
+              end
+              item
+                Caption = 'Categoria'
+                Width = 100
+              end
+              item
+                Caption = 'Tipo Retorno'
+                Width = 120
+              end
+              item
+                Caption = 'Visibilidade'
+                Width = 100
+              end
+              item
+                Caption = 'Diretivas'
+                Width = 130
+              end
+              item
+                Caption = 'Parâmetros (ex: const AId: Int64; AAtivo: Boolean)'
+                Width = 350
+              end
+            >
+            GridLines = True
+            ReadOnly = True
+            RowSelect = True
+            TabOrder = 0
+            ViewStyle = vsReport
+            OnSelectItem = lvMethodsSelectItem
+          end
+          object pnlMethodEditor: TPanel
+            Left = 0
+            Height = 66
+            Top = 186
+            Width = 1008
+            Align = alBottom
+            BevelOuter = bvNone
+            ClientHeight = 66
+            ClientWidth = 1008
+            TabOrder = 1
+            object lblMethodName: TLabel
+              Left = 8
+              Height = 15
+              Top = 6
+              Width = 88
+              Caption = 'Nome Método:'
+            end
+            object edtMethodName: TEdit
+              Left = 8
+              Height = 23
+              Top = 24
+              Width = 135
+              TabOrder = 0
+              Text = 'ValidarDados'
+            end
+            object lblMethodKind: TLabel
+              Left = 150
+              Height = 15
+              Top = 6
+              Width = 27
+              Caption = 'Tipo:'
+            end
+            object cmbMethodKind: TComboBox
+              Left = 150
+              Height = 23
+              Top = 24
+              Width = 100
+              ItemHeight = 15
+              ItemIndex = 1
+              Items.Strings = (
+                'procedure'
+                'function'
+                'constructor'
+                'destructor'
+              )
+              Style = csDropDownList
+              TabOrder = 1
+              Text = 'function'
+            end
+            object lblMethodReturn: TLabel
+              Left = 256
+              Height = 15
+              Top = 6
+              Width = 45
+              Caption = 'Retorno:'
+            end
+            object cmbMethodReturnType: TComboBox
+              Left = 256
+              Height = 23
+              Top = 24
+              Width = 105
+              ItemHeight = 15
+              Items.Strings = (
+                'Boolean'
+                'Integer'
+                'Int64'
+                'string'
+                'Currency'
+                'Double'
+                'TDateTime'
+                'TObject'
+              )
+              TabOrder = 2
+              Text = 'Boolean'
+            end
+            object lblMethodVis: TLabel
+              Left = 368
+              Height = 15
+              Top = 6
+              Width = 63
+              Caption = 'Visibilidade:'
+            end
+            object cmbMethodVisibility: TComboBox
+              Left = 368
+              Height = 23
+              Top = 24
+              Width = 90
+              ItemHeight = 15
+              ItemIndex = 2
+              Items.Strings = (
+                'private'
+                'protected'
+                'public'
+                'published'
+              )
+              Style = csDropDownList
+              TabOrder = 3
+              Text = 'public'
+            end
+            object lblMethodBinding: TLabel
+              Left = 464
+              Height = 15
+              Top = 6
+              Width = 49
+              Caption = 'Diretivas:'
+            end
+            object cmbMethodBinding: TComboBox
+              Left = 464
+              Height = 23
+              Top = 24
+              Width = 110
+              ItemHeight = 15
+              ItemIndex = 0
+              Items.Strings = (
+                '(nenhuma)'
+                'virtual'
+                'override'
+                'virtual; abstract'
+                'reintroduce'
+                'overload'
+              )
+              Style = csDropDownList
+              TabOrder = 4
+              Text = '(nenhuma)'
+            end
+            object lblMethodParams: TLabel
+              Left = 580
+              Height = 15
+              Top = 6
+              Width = 150
+              Caption = 'Parâmetros (sep. por ;):'
+            end
+            object edtMethodParams: TEdit
+              Left = 580
+              Height = 23
+              Top = 24
+              Width = 175
+              TabOrder = 5
+              Text = 'out AErro: string'
+            end
+            object btnAddUpdateMethod: TButton
+              Left = 762
+              Height = 27
+              Top = 22
+              Width = 148
+              Caption = '+ Salvar Método'
+              TabOrder = 6
+              OnClick = btnAddUpdateMethodClick
+            end
+            object btnDeleteMethod: TButton
+              Left = 914
+              Height = 27
+              Top = 22
+              Width = 86
+              Caption = 'Remover'
+              TabOrder = 7
+              OnClick = btnDeleteMethodClick
+            end
+          end
+        end
+      end
+    end
+    object tsFirebirdImport: TTabSheet
+      Caption = '2. Engenharia Reversa Firebird 5.0 (DB-to-Class)'
+      ClientHeight = 624
+      ClientWidth = 1012
+      object pnlFBConnection: TPanel
+        Left = 0
+        Height = 624
+        Top = 0
+        Width = 310
+        Align = alLeft
+        BevelOuter = bvNone
+        ClientHeight = 624
+        ClientWidth = 310
+        TabOrder = 0
+        object grpFBConnParams: TGroupBox
+          Left = 6
+          Height = 612
+          Top = 6
+          Width = 298
+          Align = alClient
+          BorderSpacing.Around = 6
+          Caption = 'Conexão Firebird 5.0 (SQLdb / TIBConnection)'
+          ClientHeight = 592
+          ClientWidth = 294
+          TabOrder = 0
+          object lblFBHost: TLabel
+            Left = 10
+            Height = 15
+            Top = 10
+            Width = 67
+            Caption = 'Host / IP:'
+          end
+          object edtFBHost: TEdit
+            Left = 10
+            Height = 23
+            Top = 28
+            Width = 195
+            TabOrder = 0
+            Text = 'localhost'
+          end
+          object lblFBPort: TLabel
+            Left = 214
+            Height = 15
+            Top = 10
+            Width = 31
+            Caption = 'Porta:'
+          end
+          object edtFBPort: TEdit
+            Left = 214
+            Height = 23
+            Top = 28
+            Width = 68
+            TabOrder = 1
+            Text = '3050'
+          end
+          object lblFBDatabase: TLabel
+            Left = 10
+            Height = 15
+            Top = 60
+            Width = 180
+            Caption = 'Caminho do Banco (.fdb) ou Alias:'
+          end
+          object edtFBDatabase: TEdit
+            Left = 10
+            Height = 23
+            Top = 78
+            Width = 236
+            TabOrder = 2
+          end
+          object btnBrowseDatabase: TButton
+            Left = 250
+            Height = 23
+            Top = 78
+            Width = 32
+            Caption = '...'
+            TabOrder = 3
+            OnClick = btnBrowseDatabaseClick
+          end
+          object lblFBUser: TLabel
+            Left = 10
+            Height = 15
+            Top = 110
+            Width = 43
+            Caption = 'Usuário:'
+          end
+          object edtFBUser: TEdit
+            Left = 10
+            Height = 23
+            Top = 128
+            Width = 132
+            TabOrder = 4
+            Text = 'SYSDBA'
+          end
+          object lblFBPassword: TLabel
+            Left = 150
+            Height = 15
+            Top = 110
+            Width = 35
+            Caption = 'Senha:'
+          end
+          object edtFBPassword: TEdit
+            Left = 150
+            Height = 23
+            Top = 128
+            Width = 132
+            EchoMode = emPassword
+            PasswordChar = '*'
+            TabOrder = 5
+            Text = 'masterkey'
+          end
+          object lblFBCharSet: TLabel
+            Left = 10
+            Height = 15
+            Top = 160
+            Width = 44
+            Caption = 'CharSet:'
+          end
+          object cmbFBCharSet: TComboBox
+            Left = 10
+            Height = 23
+            Top = 178
+            Width = 132
+            ItemHeight = 15
+            ItemIndex = 0
+            Items.Strings = (
+              'UTF8'
+              'WIN1252'
+              'ISO8859_1'
+              'NONE'
+            )
+            TabOrder = 6
+            Text = 'UTF8'
+          end
+          object lblFBRole: TLabel
+            Left = 150
+            Height = 15
+            Top = 160
+            Width = 53
+            Caption = 'SQL Role:'
+          end
+          object edtFBRole: TEdit
+            Left = 150
+            Height = 23
+            Top = 178
+            Width = 132
+            TabOrder = 7
+          end
+          object lblFBClientLib: TLabel
+            Left = 10
+            Height = 15
+            Top = 210
+            Width = 220
+            Caption = 'Biblioteca Cliente (fbclient.dll opcional):'
+          end
+          object edtFBClientLib: TEdit
+            Left = 10
+            Height = 23
+            Top = 228
+            Width = 236
+            TabOrder = 8
+          end
+          object btnBrowseClientLib: TButton
+            Left = 250
+            Height = 23
+            Top = 228
+            Width = 32
+            Caption = '...'
+            TabOrder = 9
+            OnClick = btnBrowseClientLibClick
+          end
+          object chkIncludeViews: TCheckBox
+            Left = 10
+            Height = 19
+            Top = 262
+            Width = 220
+            Caption = 'Incluir Views na listagem'
+            Checked = True
+            State = cbChecked
+            TabOrder = 10
+          end
+          object btnTestFBConn: TButton
+            Left = 10
+            Height = 32
+            Top = 294
+            Width = 272
+            Caption = '1. Testar Conexão Firebird 5.0'
+            TabOrder = 11
+            OnClick = btnTestFBConnClick
+          end
+          object btnListFBRelations: TButton
+            Left = 10
+            Height = 34
+            Top = 334
+            Width = 272
+            Caption = '2. Listar Tabelas e Views (RDB$)'
+            TabOrder = 12
+            OnClick = btnListFBRelationsClick
+          end
+          object lblFBConnStatus: TLabel
+            Left = 10
+            Height = 15
+            Top = 380
+            Width = 180
+            Caption = 'Status: Aguardando conexão'
+          end
+        end
+      end
+      object splFirebird: TSplitter
+        Left = 310
+        Height = 624
+        Top = 0
+        Width = 5
+      end
+      object pnlFBRelationsContainer: TPanel
+        Left = 315
+        Height = 624
+        Top = 0
+        Width = 697
+        Align = alClient
+        BevelOuter = bvNone
+        ClientHeight = 624
+        ClientWidth = 697
+        TabOrder = 2
+        object grpFBRelations: TGroupBox
+          Left = 6
+          Height = 270
+          Top = 6
+          Width = 685
+          Align = alTop
+          BorderSpacing.Around = 6
+          Caption = 'Tabelas && Views do Banco Firebird (Seleção Múltipla)'
+          ClientHeight = 250
+          ClientWidth = 681
+          TabOrder = 0
+          object clbRelations: TCheckListBox
+            Left = 6
+            Height = 194
+            Top = 4
+            Width = 669
+            Align = alClient
+            BorderSpacing.Around = 4
+            ItemHeight = 0
+            TabOrder = 0
+            OnClick = clbRelationsClick
+          end
+          object pnlFBRelButtons: TPanel
+            Left = 0
+            Height = 46
+            Top = 204
+            Width = 681
+            Align = alBottom
+            BevelOuter = bvNone
+            ClientHeight = 46
+            ClientWidth = 681
+            TabOrder = 1
+            object btnSelectAllRelations: TButton
+              Left = 6
+              Height = 30
+              Top = 8
+              Width = 105
+              Caption = 'Marcar Todas'
+              TabOrder = 0
+              OnClick = btnSelectAllRelationsClick
+            end
+            object btnUnselectAllRelations: TButton
+              Left = 116
+              Height = 30
+              Top = 8
+              Width = 115
+              Caption = 'Desmarcar Todas'
+              TabOrder = 1
+              OnClick = btnUnselectAllRelationsClick
+            end
+            object btnLoadRelationToDesigner: TButton
+              Left = 238
+              Height = 30
+              Top = 8
+              Width = 205
+              Caption = 'Editar Tabela no Designer (Aba 1)'
+              TabOrder = 2
+              OnClick = btnLoadRelationToDesignerClick
+            end
+            object btnGenerateSelectedRelations: TButton
+              Left = 450
+              Height = 30
+              Top = 8
+              Width = 224
+              Caption = 'Gerar Classes das Marcadas ->'
+              TabOrder = 3
+              OnClick = btnGenerateSelectedRelationsClick
+            end
+          end
+        end
+        object splFBCols: TSplitter
+          Cursor = crVSplit
+          Left = 0
+          Height = 5
+          Top = 282
+          Width = 697
+          Align = alTop
+          ResizeAnchor = akTop
+        end
+        object grpFBColumns: TGroupBox
+          Left = 6
+          Height = 325
+          Top = 293
+          Width = 685
+          Align = alClient
+          BorderSpacing.Around = 6
+          Caption = 'Metadados das Colunas da Tabela Selecionada (RDB$RELATION_FIELDS / RDB$FIELDS)'
+          ClientHeight = 305
+          ClientWidth = 681
+          TabOrder = 2
+          object lvFBColumns: TListView
+            Left = 6
+            Height = 293
+            Top = 6
+            Width = 669
+            Align = alClient
+            BorderSpacing.Around = 6
+            Columns = <
+              item
+                Caption = 'Coluna'
+                Width = 135
+              end
+              item
+                Caption = 'Tipo SQL Firebird 5.0'
+                Width = 150
+              end
+              item
+                Caption = 'Tipo Free Pascal'
+                Width = 100
+              end
+              item
+                Caption = 'PK'
+                Width = 40
+              end
+              item
+                Caption = 'FK (Tabela/Coluna)'
+                Width = 130
+              end
+              item
+                Caption = 'Identity'
+                Width = 75
+              end
+              item
+                Caption = 'Nulabilidade'
+                Width = 80
+              end
+              item
+                Caption = 'Domínio / Descrição'
+                Width = 160
+              end
+            >
+            GridLines = True
+            ReadOnly = True
+            RowSelect = True
+            TabOrder = 0
+            ViewStyle = vsReport
+          end
+        end
+      end
+    end
+    object tsPreviewAndOptions: TTabSheet
+      Caption = '3. Preview Free Pascal && Opções de Geração'
+      ClientHeight = 624
+      ClientWidth = 1012
+      object pnlGenOptions: TPanel
+        Left = 0
+        Height = 168
+        Top = 0
+        Width = 1012
+        Align = alTop
+        BevelOuter = bvNone
+        ClientHeight = 168
+        ClientWidth = 1012
+        TabOrder = 0
+        object grpCodeGenOptions: TGroupBox
+          Left = 6
+          Height = 156
+          Top = 6
+          Width = 1000
+          Align = alClient
+          BorderSpacing.Around = 6
+          Caption = 'Template && Opções do Gerador de Código Free Pascal ({$mode objfpc}{$H+})'
+          ClientHeight = 136
+          ClientWidth = 996
+          TabOrder = 0
+          object lblTargetUnitName: TLabel
+            Left = 10
+            Height = 15
+            Top = 10
+            Width = 81
+            Caption = 'Nome da Unit:'
+          end
+          object edtTargetUnitName: TEdit
+            Left = 96
+            Height = 23
+            Top = 6
+            Width = 170
+            TabOrder = 0
+            Text = 'uGeneratedEntities'
+            OnChange = CodeGenOptionChange
+          end
+          object lblClassPrefix: TLabel
+            Left = 280
+            Height = 15
+            Top = 10
+            Width = 77
+            Caption = 'Prefixo Classe:'
+          end
+          object edtClassPrefix: TEdit
+            Left = 362
+            Height = 23
+            Top = 6
+            Width = 42
+            TabOrder = 1
+            Text = 'T'
+            OnChange = CodeGenOptionChange
+          end
+          object lblIntfPrefix: TLabel
+            Left = 416
+            Height = 15
+            Top = 10
+            Width = 89
+            Caption = 'Prefixo Interface:'
+          end
+          object edtInterfacePrefix: TEdit
+            Left = 510
+            Height = 23
+            Top = 6
+            Width = 42
+            TabOrder = 2
+            Text = 'I'
+            OnChange = CodeGenOptionChange
+          end
+          object lblFieldPrefix: TLabel
+            Left = 564
+            Height = 15
+            Top = 10
+            Width = 70
+            Caption = 'Prefixo Field:'
+          end
+          object edtFieldPrefix: TEdit
+            Left = 638
+            Height = 23
+            Top = 6
+            Width = 42
+            TabOrder = 3
+            Text = 'F'
+            OnChange = CodeGenOptionChange
+          end
+          object lblBaseClass: TLabel
+            Left = 694
+            Height = 15
+            Top = 10
+            Width = 65
+            Caption = 'Classe Base:'
+          end
+          object edtBaseClassName: TEdit
+            Left = 764
+            Height = 23
+            Top = 6
+            Width = 120
+            TabOrder = 4
+            Text = 'TObject'
+            OnChange = CodeGenOptionChange
+          end
+          object chkUsePascalCase: TCheckBox
+            Left = 10
+            Height = 19
+            Top = 40
+            Width = 240
+            Caption = 'Converter nomes para PascalCase'
+            Checked = True
+            State = cbChecked
+            TabOrder = 5
+            OnChange = CodeGenOptionChange
+          end
+          object chkSingularizeNames: TCheckBox
+            Left = 10
+            Height = 19
+            Top = 64
+            Width = 240
+            Caption = 'Singularizar tabelas (CLIENTES -> Cliente)'
+            Checked = True
+            State = cbChecked
+            TabOrder = 6
+            OnChange = CodeGenOptionChange
+          end
+          object chkGenConstructorDestructor: TCheckBox
+            Left = 10
+            Height = 19
+            Top = 88
+            Width = 240
+            Caption = 'Gerar constructor Create / Destroy'
+            Checked = True
+            State = cbChecked
+            TabOrder = 7
+            OnChange = CodeGenOptionChange
+          end
+          object chkGenClearMethod: TCheckBox
+            Left = 270
+            Height = 19
+            Top = 40
+            Width = 230
+            Caption = 'Gerar método Clear (inicialização)'
+            Checked = True
+            State = cbChecked
+            TabOrder = 8
+            OnChange = CodeGenOptionChange
+          end
+          object chkGenAssignMethod: TCheckBox
+            Left = 270
+            Height = 19
+            Top = 64
+            Width = 230
+            Caption = 'Gerar método AssignFrom (clone)'
+            Checked = True
+            State = cbChecked
+            TabOrder = 9
+            OnChange = CodeGenOptionChange
+          end
+          object chkPublishedProperties: TCheckBox
+            Left = 270
+            Height = 19
+            Top = 88
+            Width = 230
+            Caption = 'Gerar propriedades em published'
+            TabOrder = 10
+            OnChange = CodeGenOptionChange
+          end
+          object chkGenORMComments: TCheckBox
+            Left = 520
+            Height = 19
+            Top = 40
+            Width = 270
+            Caption = 'Gerar comentários ORM (@Table/@Column)'
+            Checked = True
+            State = cbChecked
+            TabOrder = 11
+            OnChange = CodeGenOptionChange
+          end
+          object chkGenORMAttributes: TCheckBox
+            Left = 520
+            Height = 19
+            Top = 64
+            Width = 270
+            Caption = 'Gerar Custom Attributes ([Table]/[Column])'
+            TabOrder = 12
+            OnChange = CodeGenOptionChange
+          end
+          object chkGenDAOInterface: TCheckBox
+            Left = 520
+            Height = 19
+            Top = 88
+            Width = 270
+            Caption = 'Gerar Interface Repositório/DAO (I...DAO)'
+            Checked = True
+            State = cbChecked
+            TabOrder = 13
+            OnChange = CodeGenOptionChange
+          end
+          object chkGenDAOClass: TCheckBox
+            Left = 520
+            Height = 19
+            Top = 110
+            Width = 270
+            Caption = 'Gerar Classe DAO Firebird SQLdb (T...DAO)'
+            Checked = True
+            State = cbChecked
+            TabOrder = 14
+            OnChange = CodeGenOptionChange
+          end
+          object btnRefreshPreview: TButton
+            Left = 815
+            Height = 30
+            Top = 44
+            Width = 170
+            Caption = 'Atualizar Preview'
+            TabOrder = 15
+            OnClick = btnRefreshPreviewClick
+          end
+          object btnCopyPreview: TButton
+            Left = 815
+            Height = 30
+            Top = 82
+            Width = 170
+            Caption = 'Copiar Código (Clipboard)'
+            TabOrder = 16
+            OnClick = btnCopyPreviewClick
+          end
+        end
+      end
+      object grpPascalPreview: TGroupBox
+        Left = 6
+        Height = 444
+        Top = 174
+        Width = 1000
+        Align = alClient
+        BorderSpacing.Around = 6
+        Caption = 'Pré-Visualização em Tempo Real do Código Free Pascal Gerado (Editável antes de Aplicar)'
+        ClientHeight = 424
+        ClientWidth = 996
+        TabOrder = 1
+        object mmoPascalPreview: TMemo
+          Left = 6
+          Height = 412
+          Top = 6
+          Width = 984
+          Align = alClient
+          BorderSpacing.Around = 6
+          Font.Height = -13
+          Font.Name = 'Consolas'
+          ParentFont = False
+          ScrollBars = ssBoth
+          TabOrder = 0
+          WordWrap = False
+        end
+      end
+    end
+  end
+  object pnlBottomActions: TPanel
+    Left = 0
+    Height = 48
+    Top = 652
+    Width = 1020
+    Align = alBottom
+    ClientHeight = 48
+    ClientWidth = 1020
+    TabOrder = 1
+    object lblStatusInfo: TLabel
+      Left = 12
+      Height = 15
+      Top = 16
+      Width = 255
+      Caption = 'LazClassArchitect pronto. Atalho: Ctrl+Alt+C'
+    end
+    object btnInjectIntoActiveUnit: TButton
+      Left = 365
+      Height = 32
+      Top = 8
+      Width = 225
+      Anchors = [akTop, akRight]
+      Caption = 'Injetar Classe na Unit Ativa'
+      TabOrder = 0
+      OnClick = btnInjectIntoActiveUnitClick
+    end
+    object btnReplaceActiveUnit: TButton
+      Left = 596
+      Height = 32
+      Top = 8
+      Width = 155
+      Anchors = [akTop, akRight]
+      Caption = 'Substituir Unit Ativa'
+      TabOrder = 1
+      OnClick = btnReplaceActiveUnitClick
+    end
+    object btnCreateNewProjectUnit: TButton
+      Left = 757
+      Height = 32
+      Top = 8
+      Width = 165
+      Anchors = [akTop, akRight]
+      Caption = 'Criar Nova Unit (.pas)...'
+      TabOrder = 2
+      OnClick = btnCreateNewProjectUnitClick
+    end
+    object btnCloseWindow: TButton
+      Left = 928
+      Height = 32
+      Top = 8
+      Width = 82
+      Anchors = [akTop, akRight]
+      Caption = 'Fechar'
+      TabOrder = 3
+      OnClick = btnCloseWindowClick
+    end
+  end
+  object dlgOpenFDB: TOpenDialog
+    Title = 'Selecionar Banco de Dados Firebird 5.0'
+    Filter = 'Bancos Firebird (*.fdb;*.gdb)|*.fdb;*.gdb|Todos os Arquivos (*.*)|*.*'
+    Left = 880
+    Top = 8
+  end
+  object dlgOpenClientLib: TOpenDialog
+    Title = 'Selecionar Biblioteca Cliente do Firebird 5.0 (fbclient)'
+    Filter = 'Biblioteca Dinâmica (*.dll;*.so;*.dylib)|*.dll;*.so;*.dylib|Todos os Arquivos (*.*)|*.*'
+    Left = 920
+    Top = 8
+  end
+  object dlgSaveUnit: TSaveDialog
+    Title = 'Salvar Nova Unit Free Pascal e Adicionar ao Projeto'
+    DefaultExt = '.pas'
+    Filter = 'Unit Free Pascal (*.pas;*.pp)|*.pas;*.pp'
+    Options = [ofOverwritePrompt, ofPathMustExist, ofEnableSizing]
+    Left = 960
+    Top = 8
+  end
+end

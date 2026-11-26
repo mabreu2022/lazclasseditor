@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LazClassArchitect 1.0 — Documentação Técnica &amp; Manual do Usuário</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS (LIGHT, OS DARK, EXPLICIT TOGGLE, AND PRINT OVERRIDE)
+       ========================================================================== */
+    :root {
+      --bg-paper: #f6f8fc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #edf2f9;
+      --bg-code: #eef3fa;
+      --ink-primary: #101826;
+      --ink-secondary: #334155;
+      --ink-muted: #55657d;
+      --border-hairline: #d4deec;
+      --border-strong: #b3c3da;
+      --accent-pascal: #154c9c;
+      --accent-pascal-soft: #e6effc;
+      --accent-firebird: #b9380b;
+      --accent-firebird-soft: #fff0eb;
+      --status-ok: #136c3a;
+      --status-ok-bg: #e7f6ed;
+      --status-warn: #8f5200;
+      --status-warn-bg: #fef5e6;
+      --syn-kw: #0f3f8a;
+      --syn-str: #9e2f08;
+      --syn-cmt: #5c6d84;
+      --syn-dir: #6e328a;
+      --shadow-sheet: 0 1px 3px rgba(16, 24, 38, 0.06);
+
+      --font-display: "Bahnschrift", "Segoe UI Semibold", "Franklin Gothic Medium", system-ui, sans-serif;
+      --font-body: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-mono: "Cascadia Mono", "Consolas", "Courier New", monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-paper: #0c121c;
+        --bg-surface: #131c2b;
+        --bg-subtle: #192538;
+        --bg-code: #090e17;
+        --ink-primary: #e6eef8;
+        --ink-secondary: #c4d2e6;
+        --ink-muted: #8fa1bc;
+        --border-hairline: #25344d;
+        --border-strong: #374d70;
+        --accent-pascal: #66a3ff;
+        --accent-pascal-soft: #172b4d;
+        --accent-firebird: #fb7c45;
+        --accent-firebird-soft: #331b14;
+        --status-ok: #4ade80;
+        --status-ok-bg: #112e20;
+        --status-warn: #fbbf24;
+        --status-warn-bg: #30230c;
+        --syn-kw: #7cb0ff;
+        --syn-str: #fda076;
+        --syn-cmt: #7d90ab;
+        --syn-dir: #d49eff;
+        --shadow-sheet: 0 2px 10px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    :root[data-theme="light"] {
+      --bg-paper: #f6f8fc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #edf2f9;
+      --bg-code: #eef3fa;
+      --ink-primary: #101826;
+      --ink-secondary: #334155;
+      --ink-muted: #55657d;
+      --border-hairline: #d4deec;
+      --border-strong: #b3c3da;
+      --accent-pascal: #154c9c;
+      --accent-pascal-soft: #e6effc;
+      --accent-firebird: #b9380b;
+      --accent-firebird-soft: #fff0eb;
+      --status-ok: #136c3a;
+      --status-ok-bg: #e7f6ed;
+      --status-warn: #8f5200;
+      --status-warn-bg: #fef5e6;
+      --syn-kw: #0f3f8a;
+      --syn-str: #9e2f08;
+      --syn-cmt: #5c6d84;
+      --syn-dir: #6e328a;
+      --shadow-sheet: 0 1px 3px rgba(16, 24, 38, 0.06);
+    }
+
+    :root[data-theme="dark"] {
+      --bg-paper: #0c121c;
+      --bg-surface: #131c2b;
+      --bg-subtle: #192538;
+      --bg-code: #090e17;
+      --ink-primary: #e6eef8;
+      --ink-secondary: #c4d2e6;
+      --ink-muted: #8fa1bc;
+      --border-hairline: #25344d;
+      --border-strong: #374d70;
+      --accent-pascal: #66a3ff;
+      --accent-pascal-soft: #172b4d;
+      --accent-firebird: #fb7c45;
+      --accent-firebird-soft: #331b14;
+      --status-ok: #4ade80;
+      --status-ok-bg: #112e20;
+      --status-warn: #fbbf24;
+      --status-warn-bg: #30230c;
+      --syn-kw: #7cb0ff;
+      --syn-str: #fda076;
+      --syn-cmt: #7d90ab;
+      --syn-dir: #d49eff;
+      --shadow-sheet: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ==========================================================================
+       2. BASE RESET & TYPOGRAPHY
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-body);
+      line-height: 1.62;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent-pascal);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--accent-pascal);
+      outline-offset: 2px;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      color: var(--ink-primary);
+      margin: 0;
+      line-height: 1.22;
+      text-wrap: balance;
+    }
+
+    p {
+      margin: 0;
+      max-width: 68ch;
+      color: var(--ink-secondary);
+    }
+
+    code, pre, kbd {
+      font-family: var(--font-mono);
+    }
+
+    code {
+      font-size: 0.875em;
+      background-color: var(--bg-code);
+      color: var(--ink-primary);
+      padding: 0.12rem 0.38rem;
+      border-radius: 3px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    kbd {
+      display: inline-block;
+      font-size: 0.82em;
+      font-weight: 600;
+      line-height: 1.2;
+      padding: 0.18rem 0.46rem;
+      color: var(--ink-primary);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-bottom-width: 2px;
+      border-radius: 4px;
+    }
+
+    /* ==========================================================================
+       3. TOP ACTION BAR (SCREEN ONLY)
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 0.65rem 1.5rem;
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-mark {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent-pascal);
+      background-color: var(--accent-pascal-soft);
+      border: 1px solid var(--border-hairline);
+      padding: 0.25rem 0.55rem;
+      border-radius: 4px;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.98rem;
+      color: var(--ink-primary);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: var(--font-body);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.45rem 0.85rem;
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+
+    .btn:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-pascal);
+      border-color: var(--accent-pascal);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      background-color: var(--accent-pascal);
+    }
+
+    /* ==========================================================================
+       4. WORKSPACE SHELL (SIDEBAR TOC + DOCUMENT SHEET)
+       ========================================================================== */
+    .workspace {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 4rem;
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .toc-rail {
+        position: static !important;
+      }
+    }
+
+    .toc-rail {
+      position: sticky;
+      top: 4.5rem;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 1rem 1.1rem;
+      box-shadow: var(--shadow-sheet);
+    }
+
+    .toc-heading {
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 0.65rem;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+    }
+
+    .toc-list a {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      padding: 0.28rem 0.45rem;
+      border-radius: 4px;
+      border-left: 2px solid transparent;
+    }
+
+    .toc-list a:hover {
+      color: var(--accent-pascal);
+      background-color: var(--bg-subtle);
+      text-decoration: none;
+    }
+
+    .toc-meta {
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    /* ==========================================================================
+       5. SPECIFICATION SHEET & SECTIONS
+       ========================================================================== */
+    .doc-sheet {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      box-shadow: var(--shadow-sheet);
+      padding: 2.5rem 2.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2.75rem;
+    }
+
+    @media (max-width: 640px) {
+      .doc-sheet {
+        padding: 1.5rem 1.25rem;
+      }
+    }
+
+    /* Document Cover Header */
+    .doc-cover {
+      border-bottom: 2px solid var(--ink-primary);
+      padding-bottom: 1.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-pascal);
+    }
+
+    .doc-version {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .doc-cover h1 {
+      font-size: clamp(1.85rem, 3vw, 2.4rem);
+      letter-spacing: -0.015em;
+    }
+
+    .lead {
+      font-size: 1.04rem;
+      color: var(--ink-secondary);
+      max-width: 72ch;
+    }
+
+    .spec-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.4rem;
+    }
+
+    @media (max-width: 760px) {
+      .spec-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .spec-cell {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      padding: 0.65rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .spec-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .spec-value {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    /* Content Sections */
+    .doc-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      scroll-margin-top: 4.5rem;
+    }
+
+    .section-header {
+      border-bottom: 1px solid var(--border-hairline);
+      padding-bottom: 0.5rem;
+      display: flex;
+      align-items: baseline;
+      gap: 0.65rem;
+    }
+
+    .section-num {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent-pascal);
+    }
+
+    .section-header h2 {
+      font-size: 1.38rem;
+    }
+
+    h3 {
+      font-size: 1.06rem;
+      margin-top: 0.35rem;
+    }
+
+    /* Grid Helpers */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    @media (max-width: 760px) {
+      .two-col, .three-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-paper);
+      border-radius: 5px;
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.98rem;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.14rem 0.45rem;
+      border-radius: 3px;
+      background-color: var(--accent-pascal-soft);
+      color: var(--accent-pascal);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .tag-fb {
+      background-color: var(--accent-firebird-soft);
+      color: var(--accent-firebird);
+    }
+
+    .tag-ok {
+      background-color: var(--status-ok-bg);
+      color: var(--status-ok);
+    }
+
+    ul.clean-list, ol.clean-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+      max-width: 70ch;
+    }
+
+    /* Callout Notes */
+    .callout {
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent-pascal);
+      background-color: var(--bg-subtle);
+      border-radius: 4px;
+      padding: 0.85rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .callout-fb {
+      border-left-color: var(--accent-firebird);
+    }
+
+    .callout-title {
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* ==========================================================================
+       6. TABLES & CODE BLOCKS
+       ========================================================================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-hairline);
+      border-radius: 5px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+
+    thead {
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    th {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-primary);
+      padding: 0.62rem 0.75rem;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.58rem 0.75rem;
+      border-bottom: 1px solid var(--border-hairline);
+      color: var(--ink-secondary);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    pre {
+      margin: 0;
+      padding: 1rem 1.15rem;
+      background-color: var(--bg-code);
+      border: 1px solid var(--border-hairline);
+      border-radius: 5px;
+      overflow-x: auto;
+      font-size: 0.83rem;
+      line-height: 1.52;
+      color: var(--ink-primary);
+    }
+
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    .kw { color: var(--syn-kw); font-weight: 600; }
+    .str { color: var(--syn-str); }
+    .cmt { color: var(--syn-cmt); font-style: italic; }
+    .dir { color: var(--syn-dir); font-weight: 600; }
+
+    /* ==========================================================================
+       7. INLINE ARCHITECTURE DIAGRAM (SVG TOKEN-DRIVEN)
+       ========================================================================== */
+    .diagram-frame {
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-paper);
+      border-radius: 5px;
+      padding: 1rem;
+      overflow-x: auto;
+    }
+
+    .arch-svg {
+      width: 100%;
+      max-width: 820px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      font-family: var(--font-body);
+    }
+
+    .arch-boundary {
+      fill: var(--bg-surface);
+      stroke: var(--border-strong);
+      stroke-width: 1.25;
+      stroke-dasharray: 5 4;
+    }
+
+    .arch-box {
+      fill: var(--bg-surface);
+      stroke: var(--border-strong);
+      stroke-width: 1.4;
+    }
+
+    .arch-box-contracts {
+      fill: var(--accent-pascal-soft);
+      stroke: var(--accent-pascal);
+      stroke-width: 1.8;
+    }
+
+    .arch-box-fb {
+      fill: var(--accent-firebird-soft);
+      stroke: var(--accent-firebird);
+      stroke-width: 1.5;
+    }
+
+    .arch-title {
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 700;
+      fill: var(--ink-primary);
+    }
+
+    .arch-sub {
+      font-family: var(--font-mono);
+      font-size: 10.2px;
+      fill: var(--ink-muted);
+    }
+
+    .arch-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      fill: var(--ink-muted);
+    }
+
+    .arch-edge {
+      fill: none;
+      stroke: var(--ink-muted);
+      stroke-width: 1.4;
+    }
+
+    .arch-edge-accent {
+      fill: none;
+      stroke: var(--accent-pascal);
+      stroke-width: 1.5;
+    }
+
+    .arch-arrow {
+      fill: var(--ink-muted);
+    }
+
+    .arch-arrow-accent {
+      fill: var(--accent-pascal);
+    }
+
+    .doc-footer {
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    /* ==========================================================================
+       8. A4 PDF / PRINT EXPORT RULES (@page + @media print)
+       ========================================================================== */
+    @page {
+      size: A4 portrait;
+      margin: 14mm 14mm 16mm 14mm;
+    }
+
+    @media print {
+      :root,
+      :root[data-theme="dark"],
+      :root[data-theme="light"] {
+        --bg-paper: #ffffff !important;
+        --bg-surface: #ffffff !important;
+        --bg-subtle: #f3f6fb !important;
+        --bg-code: #f5f7fb !important;
+        --ink-primary: #0b1220 !important;
+        --ink-secondary: #1e293b !important;
+        --ink-muted: #475569 !important;
+        --border-hairline: #cbd5e1 !important;
+        --border-strong: #94a3b8 !important;
+        --accent-pascal: #154c9c !important;
+        --accent-pascal-soft: #eaf1fc !important;
+        --accent-firebird: #b9380b !important;
+        --accent-firebird-soft: #fff1ec !important;
+        --status-ok: #136c3a !important;
+        --status-ok-bg: #e8f5ee !important;
+        --syn-kw: #0f3f8a !important;
+        --syn-str: #9e2f08 !important;
+        --syn-cmt: #526277 !important;
+        --syn-dir: #6e328a !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        font-size: 9.8pt;
+        line-height: 1.48;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .no-print,
+      .topbar,
+      .toc-rail {
+        display: none !important;
+      }
+
+      .workspace {
+        display: block;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .doc-sheet {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        gap: 1.65rem;
+      }
+
+      .spec-strip {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .two-col {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .three-col {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .section-header,
+      h2, h3 {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+
+      .panel,
+      .callout,
+      .diagram-frame,
+      .spec-strip,
+      tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      thead {
+        display: table-header-group;
+      }
+
+      .table-wrap,
+      pre {
+        overflow: visible;
+      }
+
+      pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-size: 8.2pt;
+        line-height: 1.4;
+      }
+
+      table {
+        font-size: 8.4pt;
+      }
+
+      th, td {
+        padding: 0.38rem 0.5rem;
+      }
+
+      .print-page-break {
+        break-before: page;
+        page-break-before: always;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA UTILITÁRIA SUPERIOR (OCULTA NA IMPRESSÃO / EXPORTAÇÃO PDF) -->
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">lazclassarchitect.lpk</span>
+        <span class="brand-title">Documentação Técnica &amp; Manual do Usuário</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn" id="btnThemeToggle" aria-label="Alternar tema claro ou escuro">
+          Alternar Tema
+        </button>
+        <button type="button" class="btn btn-primary" id="btnExportPdf">
+          Exportar / Salvar como PDF (A4)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- SUMÁRIO LATERAL (OCULTO NO PDF PARA APROVEITAR 100% DA FOLHA A4) -->
+    <aside class="toc-rail no-print" aria-label="Sumário do documento">
+      <div class="toc-heading">Sumário</div>
+      <ul class="toc-list">
+        <li><a href="#visao-geral">1. Visão Geral &amp; Capacidades</a></li>
+        <li><a href="#arquitetura">2. Arquitetura em Camadas</a></li>
+        <li><a href="#inventario">3. Estrutura de Arquivos e Units</a></li>
+        <li><a href="#instalacao">4. Instalação &amp; Cliente Firebird</a></li>
+        <li><a href="#manual-uso">5. Guia das 3 Abas na IDE</a></li>
+        <li><a href="#mapeamento-tipos">6. Matriz de Tipos Firebird 5.0</a></li>
+        <li><a href="#codigo-gerado">7. Exemplo de Código Gerado</a></li>
+        <li><a href="#engenharia-notas">8. Notas Internas &amp; Solução de Erros</a></li>
+      </ul>
+      <div class="toc-meta">
+        <span><strong>Pacote:</strong> Design-Time IDE</span>
+        <span><strong>Atalho IDE:</strong> Ctrl + Alt + C</span>
+        <span><strong>Formato PDF:</strong> A4 Retrato</span>
+      </div>
+    </aside>
+
+    <!-- FOLHA TÉCNICA PRINCIPAL -->
+    <main class="doc-sheet">
+
+      <!-- CAPA EXECUTIVA -->
+      <header class="doc-cover">
+        <div class="eyebrow-row">
+          <span class="eyebrow">Extensão Design-Time para Lazarus IDE</span>
+          <span class="doc-version">Versão 1.0 &middot; Especificação &amp; Guia Operacional</span>
+        </div>
+        <h1>LazClassArchitect — Designer Visual de Classes &amp; Engenharia Reversa Firebird 5.0</h1>
+        <p class="lead">
+          Extensão nativa acoplada ao Lazarus IDE via <code>IDEIntf</code> e <code>CodeTools</code> para modelagem visual bidirecional de classes e interfaces Object Pascal, combinada à introspecção direta do catálogo de sistema <code>RDB$</code> do Firebird 5.0 para geração automatizada de entidades tipadas e repositórios DAO.
+        </p>
+
+        <div class="spec-strip">
+          <div class="spec-cell">
+            <span class="spec-label">Compilador Alvo</span>
+            <span class="spec-value">FPC 3.2.2+ ({$mode objfpc})</span>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-label">Ambiente IDE</span>
+            <span class="spec-value">Lazarus 4.x / 5.0 (Dockable)</span>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-label">Banco Suportado</span>
+            <span class="spec-value">Firebird 5.0 (SQLdb / RDB$)</span>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-label">Atalho Global</span>
+            <span class="spec-value">Ctrl + Alt + C</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- SEÇÃO 1: VISÃO GERAL -->
+      <section class="doc-section" id="visao-geral">
+        <div class="section-header">
+          <span class="section-num">01</span>
+          <h2>Visão Geral &amp; Capacidades Principais</h2>
+        </div>
+        <p>
+          O pacote <code>lazclassarchitect.lpk</code> elimina o trabalho repetitivo de escrever campos privados, métodos <em>getter/setter</em>, construtores, limpeza de estado e consultas parametrizadas SQLdb ao desenvolver sistemas em Free Pascal conectados ao Firebird 5.0.
+        </p>
+
+        <div class="three-col">
+          <div class="panel">
+            <div class="panel-title">
+              <span>Designer Bidirecional</span>
+              <span class="tag">CodeTools</span>
+            </div>
+            <p>
+              Lê classes e interfaces já existentes na unit aberta no editor ativo do Lazarus, permitindo adicionar propriedades e métodos visualmente e reinjetar o código sem perder implementações existentes.
+            </p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <span>Introspecção Firebird 5.0</span>
+              <span class="tag tag-fb">RDB$ Catalog</span>
+            </div>
+            <p>
+              Extrai tabelas, views, domínios, precisão numérica, <code>CHARACTER SET</code>, chaves primárias, chaves estrangeiras e colunas <code>GENERATED AS IDENTITY</code> diretamente das tabelas de sistema.
+            </p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <span>Entidades &amp; DAOs Limpos</span>
+              <span class="tag tag-ok">MVC / DAO</span>
+            </div>
+            <p>
+              Gera POCOs/DTOs com <code>Create</code>, <code>Destroy</code>, <code>Clear</code> e <code>AssignFrom</code>, além de interfaces <code>I&lt;Entidade&gt;DAO</code> e classes <code>T&lt;Entidade&gt;FirebirdDAO</code> com <code>INSERT ... RETURNING</code>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEÇÃO 2: ARQUITETURA EM CAMADAS -->
+      <section class="doc-section" id="arquitetura">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <h2>Arquitetura em Camadas (Zero Dependências Circulares)</h2>
+        </div>
+        <p>
+          A arquitetura do pacote segue separação estrita de responsabilidades. Todas as camadas concretas dependem unicamente da camada de contratos (<code>uLazClassArchitect.Contracts.pas</code>), mantendo o núcleo de domínio e o gerador de código 100% independentes de <code>LCL</code> e <code>IDEIntf</code>.
+        </p>
+
+        <div class="diagram-frame" role="region" aria-label="Diagrama de arquitetura em camadas do LazClassArchitect">
+          <svg class="arch-svg" viewBox="0 0 800 350" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrowStd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" class="arch-arrow" />
+              </marker>
+              <marker id="arrowAccent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" class="arch-arrow-accent" />
+              </marker>
+            </defs>
+
+            <!-- Fronteira do Pacote -->
+            <rect x="14" y="14" width="772" height="252" rx="6" class="arch-boundary" />
+            <text x="28" y="34" class="arch-label">PACOTE DESIGN-TIME: LAZCLASSARCHITECT.LPK</text>
+
+            <!-- Camada UI & Register -->
+            <rect x="34" y="48" width="350" height="52" rx="4" class="arch-box" />
+            <text x="50" y="70" class="arch-title">UI Layer (TfrmLazClassArchitect)</text>
+            <text x="50" y="88" class="arch-sub">ufrmLazClassArchitect.pas / .lfm (3 Abas + INI)</text>
+
+            <rect x="416" y="48" width="350" height="52" rx="4" class="arch-box" />
+            <text x="432" y="70" class="arch-title">IDE Registration</text>
+            <text x="432" y="88" class="arch-sub">lazclassarchitect_register.pas (Menu, Ctrl+Alt+C)</text>
+
+            <!-- Setas Register -> UI e UI -> Contracts -->
+            <path d="M 416 74 L 390 74" class="arch-edge" marker-end="url(#arrowStd)" />
+            <path d="M 209 100 L 209 124" class="arch-edge-accent" marker-end="url(#arrowAccent)" />
+
+            <!-- Camada Contracts (Central) -->
+            <rect x="34" y="128" width="732" height="46" rx="4" class="arch-box-contracts" />
+            <text x="50" y="149" class="arch-title">Contracts Layer — uLazClassArchitect.Contracts.pas</text>
+            <text x="50" y="165" class="arch-sub">IClassModel &middot; IPropertyModel &middot; IMethodModel &middot; IFirebirdMetadataReader &middot; IPascalCodeGenerator &middot; IIDECodeInjector</text>
+
+            <!-- 4 Camadas Especialistas implementando Contracts -->
+            <rect x="34" y="198" width="172" height="54" rx="4" class="arch-box" />
+            <text x="46" y="219" class="arch-title">Core &amp; TypeMapper</text>
+            <text x="46" y="237" class="arch-sub">Models + FB5 Types</text>
+
+            <rect x="220" y="198" width="174" height="54" rx="4" class="arch-box-fb" />
+            <text x="232" y="219" class="arch-title">Metadata.Firebird</text>
+            <text x="232" y="237" class="arch-sub">FirebirdReader (RDB$)</text>
+
+            <rect x="408" y="198" width="172" height="54" rx="4" class="arch-box" />
+            <text x="420" y="219" class="arch-title">Generator</text>
+            <text x="420" y="237" class="arch-sub">PascalGen (POCO/DAO)</text>
+
+            <rect x="594" y="198" width="172" height="54" rx="4" class="arch-box" />
+            <text x="606" y="219" class="arch-title">IDE.Bridge</text>
+            <text x="606" y="237" class="arch-sub">Inspector + Injector</text>
+
+            <!-- Setas de implementação para Contracts -->
+            <path d="M 120 198 L 120 178" class="arch-edge-accent" marker-end="url(#arrowAccent)" />
+            <path d="M 307 198 L 307 178" class="arch-edge-accent" marker-end="url(#arrowAccent)" />
+            <path d="M 494 198 L 494 178" class="arch-edge-accent" marker-end="url(#arrowAccent)" />
+            <path d="M 680 198 L 680 178" class="arch-edge-accent" marker-end="url(#arrowAccent)" />
+
+            <!-- Subsistemas Externos -->
+            <rect x="180" y="288" width="254" height="48" rx="4" class="arch-box-fb" />
+            <text x="196" y="309" class="arch-title">Servidor Firebird 5.0 (fbclient.dll)</text>
+            <text x="196" y="325" class="arch-sub">SQLdb / TIBConnection / Catálogo RDB$</text>
+
+            <rect x="520" y="288" width="246" height="48" rx="4" class="arch-box" />
+            <text x="536" y="309" class="arch-title">Lazarus IDE &amp; CodeTools</text>
+            <text x="536" y="325" class="arch-sub">SourceEditorManagerIntf + CodeToolBoss</text>
+
+            <path d="M 307 252 L 307 284" class="arch-edge" marker-end="url(#arrowStd)" />
+            <path d="M 680 252 L 680 284" class="arch-edge" marker-end="url(#arrowStd)" />
+          </svg>
+        </div>
+
+        <div class="callout">
+          <div class="callout-title">Garantia de Thread-Safety na IDE</div>
+          <p>
+            Toda interação com <code>SourceEditorManagerIntf</code>, <code>CodeToolBoss</code>, <code>LazarusIDE.ActiveProject</code> e controles visuais LCL ocorre exclusivamente na thread principal da interface gráfica do Lazarus.
+          </p>
+        </div>
+      </section>
+
+      <!-- SEÇÃO 3: INVENTÁRIO DE ARQUIVOS -->
+      <section class="doc-section" id="inventario">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <h2>Estrutura de Diretórios e Responsabilidade das Units</h2>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Caminho Relativo</th>
+                <th>Camada</th>
+                <th>Principais Tipos / Interfaces</th>
+                <th>Responsabilidade Técnica</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>package/lazclassarchitect.lpk</code></td>
+                <td>Package</td>
+                <td>Descritor XML LPK</td>
+                <td>Configura caminhos de busca (<code>SearchPaths</code>) e dependências Design-Time (<code>IDEIntf</code>, <code>CodeTools</code>, <code>LCL</code>, <code>FCL</code>).</td>
+              </tr>
+              <tr>
+                <td><code>package/lazclassarchitect_register.pas</code></td>
+                <td>Package</td>
+                <td><code>Register</code></td>
+                <td>Registra janela dockável (<code>IDEWindowCreators</code>), comando global <kbd>Ctrl+Alt+C</kbd>, itens nos menus <em>Tools</em>, <em>Source</em>, <em>View</em> e botão de barra de ferramentas.</td>
+              </tr>
+              <tr>
+                <td><code>src/contracts/uLazClassArchitect.Contracts.pas</code></td>
+                <td>Contracts</td>
+                <td><code>IClassModel</code>, <code>IFirebirdMetadataReader</code>, <code>IPascalCodeGenerator</code>, <code>IIDECodeInjector</code></td>
+                <td>Define todos os contratos desacoplados, records de configuração (<code>TFirebirdConnectionParams</code>, <code>TPascalCodeGenOptions</code>) e enumerações.</td>
+              </tr>
+              <tr>
+                <td><code>src/core/uLazClassArchitect.Models.pas</code></td>
+                <td>Core</td>
+                <td><code>TClassModel</code>, <code>TPropertyModel</code>, <code>TMethodModel</code>, <code>TFirebirdTableMetadata</code></td>
+                <td>Implementa os modelos em memória, sincronização automática de fields/getters/setters, conversão <code>PascalCase</code>, singularização e escape de palavras reservadas.</td>
+              </tr>
+              <tr>
+                <td><code>src/core/uLazClassArchitect.TypeMapper.pas</code></td>
+                <td>Core</td>
+                <td><code>TFirebirdTypeMapper</code></td>
+                <td>Converte códigos internos <code>RDB$FIELD_TYPE</code>, <code>SUB_TYPE</code> e <code>SCALE</code> do Firebird 5.0 em tipos nativos do Free Pascal e getters <code>TSQLQuery</code>.</td>
+              </tr>
+              <tr>
+                <td><code>src/firebird/uLazClassArchitect.FirebirdReader.pas</code></td>
+                <td>Metadata.Firebird</td>
+                <td><code>TFirebirdMetadataReader</code></td>
+                <td>Conecta via <code>TIBConnection</code>, fixa a referência da <code>fbclient.dll</code> em <code>ibase60dyn</code> e lê tabelas, views, colunas, domínios, PKs, FKs e <code>RDB$IDENTITY_TYPE</code>.</td>
+              </tr>
+              <tr>
+                <td><code>src/generator/uLazClassArchitect.PascalGen.pas</code></td>
+                <td>Generator</td>
+                <td><code>TPascalCodeGenerator</code></td>
+                <td>Gera código Free Pascal limpo (<code>{$mode objfpc}{$H+}</code>) para classes de entidade, interfaces <code>I...DAO</code> e classes <code>T...FirebirdDAO</code>.</td>
+              </tr>
+              <tr>
+                <td><code>src/ide/uLazClassArchitect.CodeInspector.pas</code></td>
+                <td>IDE.Bridge</td>
+                <td><code>TIDECodeInspector</code></td>
+                <td>Explora a árvore sintática (<code>TCodeTreeNode</code>) da unit ativa via <code>CodeToolBoss</code> para importar classes, interfaces, propriedades e métodos existentes.</td>
+              </tr>
+              <tr>
+                <td><code>src/ide/uLazClassArchitect.IDEInjector.pas</code></td>
+                <td>IDE.Bridge</td>
+                <td><code>TIDECodeInjector</code></td>
+                <td>Insere ou atualiza declarações na seção <code>interface</code> e implementações na seção <code>implementation</code> com suporte a <code>Undo/Redo</code>, ou cria novas units no projeto ativo.</td>
+              </tr>
+              <tr>
+                <td><code>src/ui/ufrmLazClassArchitect.pas</code><br/><code>src/ui/ufrmLazClassArchitect.lfm</code></td>
+                <td>UI</td>
+                <td><code>TfrmLazClassArchitect</code></td>
+                <td>Formulário visual dockável em 3 abas com preview em tempo real e persistência automática em <code>lazclassarchitect.ini</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SEÇÃO 4: INSTALAÇÃO & CONFIGURAÇÃO FIREBIRD -->
+      <section class="doc-section print-page-break" id="instalacao">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <h2>Instalação no Lazarus IDE &amp; Configuração do Firebird 5.0</h2>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-title">
+              <span>Método A — Pela Interface do Lazarus</span>
+              <span class="tag">GUI</span>
+            </div>
+            <ol class="clean-list">
+              <li>Abra o Lazarus IDE e acesse <strong>Pacote &rarr; Abrir arquivo de pacote (.lpk)...</strong></li>
+              <li>Selecione <code>package/lazclassarchitect.lpk</code>.</li>
+              <li>Clique em <strong>Compilar</strong> para validar todas as units.</li>
+              <li>Clique em <strong>Usar &rarr; Instalar</strong> e confirme a reconstrução do executável <code>lazarus.exe</code>.</li>
+            </ol>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <span>Método B — Via Linha de Comando (lazbuild)</span>
+              <span class="tag">CLI</span>
+            </div>
+            <pre><code><span class="cmt"># 1. Compilar apenas o pacote .lpk</span>
+C:\lazarus\lazbuild.exe -B "package\lazclassarchitect.lpk"
+
+<span class="cmt"># 2. Registrar na IDE e reconstruir o lazarus.exe</span>
+C:\lazarus\lazbuild.exe --add-package "package\lazclassarchitect.lpk" --build-ide=</code></pre>
+          </div>
+        </div>
+
+        <h3>Configuração da Biblioteca Cliente (<code>fbclient.dll</code> / <code>libfbclient.so</code>)</h3>
+        <ul class="clean-list">
+          <li><strong>Arquitetura correspondente:</strong> Se o seu Lazarus IDE for <strong>64-bit</strong> (<code>x86_64-win64</code>), utilize obrigatoriamente a <code>fbclient.dll</code> de 64 bits do Firebird 5.0.</li>
+          <li><strong>Autenticação Firebird 5.0 (<code>Srp256</code> / <code>WireCrypt</code>):</strong> Caso o servidor Firebird 5.0 exija criptografia de rede padrão, informe o caminho da <code>fbclient.dll</code> versão 5.0 no campo <em>Biblioteca Cliente</em> da Aba 2 (ou mantenha-a na pasta do sistema / diretório do <code>lazarus.exe</code>).</li>
+          <li><strong>Persistência de Perfil:</strong> Todos os parâmetros de conexão e preferências de geração são gravados automaticamente em <code>&lt;PrimaryConfigPath&gt;\lazclassarchitect.ini</code> (no Windows: <code>%LOCALAPPDATA%\lazarus\lazclassarchitect.ini</code>).</li>
+        </ul>
+      </section>
+
+      <!-- SEÇÃO 5: MANUAL DE USO DAS 3 ABAS -->
+      <section class="doc-section" id="manual-uso">
+        <div class="section-header">
+          <span class="section-num">05</span>
+          <h2>Manual Operacional — As 3 Abas da Extensão</h2>
+        </div>
+        <p>
+          Com o Lazarus aberto, pressione <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>C</kbd> (ou acesse o menu <strong>Ferramentas &rarr; LazClassArchitect</strong>). A janela suporta encaixe nativo com <code>AnchorDockingDsgn</code>.
+        </p>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>Aba 1 — Designer Visual de Classes</span>
+            <span class="tag">Modelagem &amp; Edição</span>
+          </div>
+          <ul class="clean-list">
+            <li><strong>Importar da Unit Ativa:</strong> Clique em <em>Ler Unit Ativa (CodeTools)</em> para listar no seletor superior todas as classes e interfaces declaradas na seção <code>interface</code> do editor ativo.</li>
+            <li><strong>Cabeçalho da Entidade:</strong> Defina o nome (ex.: <code>TCliente</code>), o tipo (<code>Class</code> ou <code>Interface</code>), a classe ancestral (ex.: <code>TObject</code>) e interfaces implementadas separadas por vírgula (ou o GUID no modo <code>Interface</code>).</li>
+            <li><strong>Propriedades &amp; Encapsulamento:</strong> Informe nome, tipo Pascal, visibilidade (<code>private</code>, <code>protected</code>, <code>public</code>, <code>published</code>) e modo de leitura/escrita:
+              <code>Field (F...)</code> vincula diretamente ao campo privado <code>F&lt;Nome&gt;</code>; <code>Method (Get.../Set...)</code> gera também os métodos privados de acesso com proteção de atribuição.</li>
+            <li><strong>Métodos &amp; Assinaturas:</strong> Adicione <code>procedure</code>, <code>function</code>, <code>constructor</code> ou <code>destructor</code>, escolha diretivas (<code>virtual</code>, <code>override</code>, <code>virtual; abstract</code>, <code>reintroduce</code>, <code>overload</code>) e informe os parâmetros separados por ponto e vírgula (ex.: <code>const AId: Int64; out AErro: string</code>).</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>Aba 2 — Engenharia Reversa Firebird 5.0 (DB-to-Class)</span>
+            <span class="tag tag-fb">Introspecção RDB$</span>
+          </div>
+          <ul class="clean-list">
+            <li><strong>1. Testar Conexão Firebird 5.0:</strong> Valida credenciais, porta, <code>CharSet</code> e consulta <code>rdb$get_context('SYSTEM', 'ENGINE_VERSION')</code> exibindo a versão exata do motor (ex.: <em>Firebird 5.0.4</em>).</li>
+            <li><strong>2. Listar Tabelas e Views (RDB$):</strong> Popula a lista de seleção múltipla ignorando tabelas internas de sistema (<code>COALESCE(RDB$SYSTEM_FLAG, 0) = 0</code>).</li>
+            <li><strong>Inspeção Instantânea de Colunas:</strong> Ao clicar sobre qualquer tabela ou view, a grade inferior exibe cada coluna com tipo SQL Firebird, tipo Free Pascal correspondente, indicador <code>PK</code>, referência <code>FK (Tabela/Coluna)</code>, modo <code>IDENTITY</code> (<code>ALWAYS</code> / <code>BY DEFAULT</code>), nulabilidade e domínio.</li>
+            <li><strong>Fluxo Individual ou em Lote:</strong> Use <em>Editar Tabela no Designer (Aba 1)</em> para customizar métodos antes de gerar, ou marque várias tabelas e clique em <em>Gerar Classes das Marcadas &rarr;</em> para produzir uma unit consolidada.</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>Aba 3 — Preview Free Pascal &amp; Ações de Injeção</span>
+            <span class="tag tag-ok">Geração &amp; Aplicação</span>
+          </div>
+          <ul class="clean-list">
+            <li><strong>Padronização de Nomenclatura:</strong> Configure prefixos (<code>T</code>, <code>I</code>, <code>F</code>), conversão automática de <code>SNAKE_CASE</code> para <code>PascalCase</code> e singularização de nomes de tabelas (ex.: <code>CLIENTES</code> &rarr; <code>TCliente</code>).</li>
+            <li><strong>Camada de Persistência Opcional:</strong> Marque ou desmarque independentemente a geração de comentários de mapeamento (<code>@Table</code> / <code>@Column</code>), <em>Custom Attributes</em> (<code>[Table]</code> / <code>[Column]</code>), interface <code>I&lt;Entidade&gt;DAO</code> e classe <code>T&lt;Entidade&gt;FirebirdDAO</code>.</li>
+            <li><strong>Três Modos de Aplicação no Rodapé:</strong>
+              <strong>(1) Injetar Classe na Unit Ativa:</strong> insere novas classes após o último <code>end;</code> da seção <code>type</code> ou atualiza a classe já existente adicionando apenas métodos inéditos na seção <code>implementation</code>;
+              <strong>(2) Substituir Unit Ativa:</strong> aplica integralmente o código do Preview no editor atual (com suporte a <kbd>Ctrl+Z</kbd>);
+              <strong>(3) Criar Nova Unit (.pas):</strong> salva o arquivo em disco e adiciona-o automaticamente ao <code>LazarusIDE.ActiveProject</code>.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SEÇÃO 6: MATRIZ DE MAPEAMENTO DE TIPOS -->
+      <section class="doc-section print-page-break" id="mapeamento-tipos">
+        <div class="section-header">
+          <span class="section-num">06</span>
+          <h2>Matriz de Mapeamento de Tipos — Firebird 5.0 para Free Pascal</h2>
+        </div>
+        <p>
+          A classe <code>TFirebirdTypeMapper</code> combina <code>RDB$FIELD_TYPE</code>, <code>RDB$FIELD_SUB_TYPE</code>, <code>RDB$FIELD_SCALE</code>, <code>RDB$CHARACTER_SET_NAME</code> e heurística de domínio para determinar o tipo mais fiel no Free Pascal.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Código RDB$</th>
+                <th>Tipo SQL no Firebird 5.0</th>
+                <th>Condição / Subtipo / Escala</th>
+                <th>Tipo Free Pascal</th>
+                <th>Valor em Clear</th>
+                <th>Acesso SQLdb</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>7</code></td>
+                <td><code>SMALLINT</code></td>
+                <td><code>SCALE = 0</code></td>
+                <td><code>SmallInt</code></td>
+                <td><code>0</code></td>
+                <td><code>AsInteger</code></td>
+              </tr>
+              <tr>
+                <td><code>8</code></td>
+                <td><code>INTEGER</code></td>
+                <td><code>SCALE = 0</code> (inclui <code>IDENTITY</code>)</td>
+                <td><code>Integer</code></td>
+                <td><code>0</code></td>
+                <td><code>AsInteger</code></td>
+              </tr>
+              <tr>
+                <td><code>16</code></td>
+                <td><code>BIGINT</code></td>
+                <td><code>SCALE = 0</code> (inclui <code>IDENTITY</code>)</td>
+                <td><code>Int64</code></td>
+                <td><code>0</code></td>
+                <td><code>AsLargeInt</code></td>
+              </tr>
+              <tr>
+                <td><code>7, 8, 16</code></td>
+                <td><code>NUMERIC(p,s)</code> / <code>DECIMAL(p,s)</code></td>
+                <td><code>SCALE &lt; 0</code> e <code>|SCALE| &lt;= 4</code></td>
+                <td><code>Currency</code></td>
+                <td><code>0.0</code></td>
+                <td><code>AsCurrency</code></td>
+              </tr>
+              <tr>
+                <td><code>16, 26</code></td>
+                <td><code>NUMERIC(p,s)</code> / <code>INT128</code></td>
+                <td><code>|SCALE| &gt; 4</code> (alta precisão)</td>
+                <td><code>Double</code></td>
+                <td><code>0.0</code></td>
+                <td><code>AsFloat</code></td>
+              </tr>
+              <tr>
+                <td><code>26</code></td>
+                <td><code>INT128</code></td>
+                <td><code>SCALE = 0</code> (Firebird 4.0 / 5.0)</td>
+                <td><code>Int64</code></td>
+                <td><code>0</code></td>
+                <td><code>AsLargeInt</code></td>
+              </tr>
+              <tr>
+                <td><code>10</code></td>
+                <td><code>FLOAT</code></td>
+                <td>Precisão simples IEEE 754</td>
+                <td><code>Single</code></td>
+                <td><code>0.0</code></td>
+                <td><code>AsFloat</code></td>
+              </tr>
+              <tr>
+                <td><code>27, 24, 25</code></td>
+                <td><code>DOUBLE PRECISION</code> / <code>DECFLOAT(16/34)</code></td>
+                <td>Ponto flutuante / Decimal IEEE 754</td>
+                <td><code>Double</code></td>
+                <td><code>0.0</code></td>
+                <td><code>AsFloat</code></td>
+              </tr>
+              <tr>
+                <td><code>23</code></td>
+                <td><code>BOOLEAN</code></td>
+                <td>Nativo FB 3.0–5.0 ou domínio <code>*BOOL*</code></td>
+                <td><code>Boolean</code></td>
+                <td><code>False</code></td>
+                <td><code>AsBoolean</code></td>
+              </tr>
+              <tr>
+                <td><code>12</code></td>
+                <td><code>DATE</code></td>
+                <td>Data pura (Dialect 3)</td>
+                <td><code>TDate</code></td>
+                <td><code>0.0</code></td>
+                <td><code>AsDateTime</code></td>
+              </tr>
+              <tr>
+                <td><code>13, 28, 30</code></td>
+                <td><code>TIME [WITH TIME ZONE]</code></td>
+                <td>Hora local ou com fuso (FB 4.0 / 5.0)</td>
+                <td><code>TTime</code></td>
+                <td><code>0.0</code></td>
+                <td><code>AsDateTime</code></td>
+              </tr>
+              <tr>
+                <td><code>35, 29, 31</code></td>
+                <td><code>TIMESTAMP [WITH TIME ZONE]</code></td>
+                <td>Data/hora completa ou com fuso</td>
+                <td><code>TDateTime</code></td>
+                <td><code>0.0</code></td>
+                <td><code>AsDateTime</code></td>
+              </tr>
+              <tr>
+                <td><code>14, 37, 40</code></td>
+                <td><code>CHAR(n)</code> / <code>VARCHAR(n)</code></td>
+                <td><code>UTF8</code>, <code>WIN1252</code>, <code>NONE</code>, etc.</td>
+                <td><code>string</code></td>
+                <td><code>''</code></td>
+                <td><code>AsString</code></td>
+              </tr>
+              <tr>
+                <td><code>14, 37</code></td>
+                <td><code>CHAR(n)</code> / <code>VARCHAR(n)</code></td>
+                <td><code>CHARACTER SET OCTETS</code> (ex.: GUID raw)</td>
+                <td><code>TBytes</code></td>
+                <td><code>nil</code></td>
+                <td><code>AsBytes</code></td>
+              </tr>
+              <tr>
+                <td><code>261</code></td>
+                <td><code>BLOB SUB_TYPE TEXT</code></td>
+                <td><code>SUB_TYPE = 1</code></td>
+                <td><code>string</code></td>
+                <td><code>''</code></td>
+                <td><code>AsString</code></td>
+              </tr>
+              <tr>
+                <td><code>261</code></td>
+                <td><code>BLOB SUB_TYPE BINARY</code></td>
+                <td><code>SUB_TYPE = 0</code> (binário)</td>
+                <td><code>TBytes</code></td>
+                <td><code>nil</code></td>
+                <td><code>AsBytes</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SEÇÃO 7: EXEMPLO DE CÓDIGO GERADO -->
+      <section class="doc-section print-page-break" id="codigo-gerado">
+        <div class="section-header">
+          <span class="section-num">07</span>
+          <h2>Exemplo Real de Código Free Pascal Gerado</h2>
+        </div>
+        <p>
+          Abaixo está um trecho representativo gerado pelo <code>TPascalCodeGenerator</code> a partir de uma tabela Firebird 5.0 contendo chave primária <code>GENERATED BY DEFAULT AS IDENTITY</code> e chave estrangeira. Observe o uso automático de <code>INSERT INTO ... RETURNING ID</code> para popular o identificador gerado pelo banco na própria instância da entidade.
+        </p>
+
+        <pre><code><span class="kw">unit</span> uSerieEntities;
+
+<span class="dir">{$mode objfpc}{$H+}</span>
+
+<span class="kw">interface</span>
+
+<span class="kw">uses</span>
+  Classes, SysUtils, fgl, DB, SQLDB;
+
+<span class="kw">type</span>
+  <span class="cmt">{ TSerie }</span>
+  <span class="cmt">{ @Table: SERIE }</span>
+  TSerie = <span class="kw">class</span>(TObject)
+  <span class="kw">private</span>
+    FId: Integer;
+    FEditoraId: Integer;
+    FTitulo: <span class="kw">string</span>;
+    FAnoInicio: Integer;
+  <span class="kw">public</span>
+    <span class="kw">constructor</span> Create;
+    <span class="kw">destructor</span> Destroy; <span class="kw">override</span>;
+    <span class="kw">procedure</span> Clear;
+    <span class="kw">procedure</span> AssignFrom(<span class="kw">const</span> ASource: TSerie);
+    <span class="cmt">{ Column: ID | PK | IDENTITY | NOT NULL | INTEGER }</span>
+    <span class="kw">property</span> Id: Integer <span class="kw">read</span> FId <span class="kw">write</span> FId;
+    <span class="cmt">{ Column: EDITORA_ID | NOT NULL | FK -&gt; EDITORA(ID) | INTEGER }</span>
+    <span class="kw">property</span> EditoraId: Integer <span class="kw">read</span> FEditoraId <span class="kw">write</span> FEditoraId;
+    <span class="cmt">{ Column: TITULO | NOT NULL | VARCHAR(200) }</span>
+    <span class="kw">property</span> Titulo: <span class="kw">string</span> <span class="kw">read</span> FTitulo <span class="kw">write</span> FTitulo;
+    <span class="cmt">{ Column: ANO_INICIO | INTEGER }</span>
+    <span class="kw">property</span> AnoInicio: Integer <span class="kw">read</span> FAnoInicio <span class="kw">write</span> FAnoInicio;
+  <span class="kw">end</span>;
+
+  <span class="cmt">{ ISerieDAO }</span>
+  ISerieDAO = <span class="kw">interface</span>
+    [<span class="str">'{4D92A81F-6B2C-4C19-9E71-8A41F02E9C14}'</span>]
+    <span class="kw">function</span> FindById(<span class="kw">const</span> AId: Integer): TSerie;
+    <span class="kw">function</span> ListAll: <span class="kw">specialize</span> TFPGObjectList&lt;TSerie&gt;;
+    <span class="kw">procedure</span> Insert(<span class="kw">const</span> AEntity: TSerie);
+    <span class="kw">procedure</span> Update(<span class="kw">const</span> AEntity: TSerie);
+    <span class="kw">procedure</span> Delete(<span class="kw">const</span> AId: Integer);
+  <span class="kw">end</span>;
+
+  <span class="cmt">{ TSerieFirebirdDAO }</span>
+  TSerieFirebirdDAO = <span class="kw">class</span>(TInterfacedObject, ISerieDAO)
+  <span class="kw">private</span>
+    FConnection: TSQLConnection;
+    <span class="kw">procedure</span> HydrateEntity(AQuery: TSQLQuery; AEntity: TSerie);
+  <span class="kw">public</span>
+    <span class="kw">constructor</span> Create(AConnection: TSQLConnection);
+    <span class="kw">function</span> FindById(<span class="kw">const</span> AId: Integer): TSerie;
+    <span class="kw">function</span> ListAll: <span class="kw">specialize</span> TFPGObjectList&lt;TSerie&gt;;
+    <span class="kw">procedure</span> Insert(<span class="kw">const</span> AEntity: TSerie);
+    <span class="kw">procedure</span> Update(<span class="kw">const</span> AEntity: TSerie);
+    <span class="kw">procedure</span> Delete(<span class="kw">const</span> AId: Integer);
+  <span class="kw">end</span>;</code></pre>
+      </section>
+
+      <!-- SEÇÃO 8: NOTAS DE ENGENHARIA E TROUBLESHOOTING -->
+      <section class="doc-section" id="engenharia-notas">
+        <div class="section-header">
+          <span class="section-num">08</span>
+          <h2>Notas de Engenharia Interna &amp; Solução de Problemas</h2>
+        </div>
+
+        <div class="callout callout-fb">
+          <div class="callout-title">1. Prevenção do Erro "TIBConnection : DoInternalConnect : -connection shutdown"</div>
+          <p>
+            No FPC 3.2.2, a unit <code>ibase60dyn</code> invoca <code>fb_shutdown(300, 1)</code> sempre que o contador de referências cai para zero ao liberar uma instância <code>TIBConnection</code>. No Firebird 4.0 e 5.0, essa chamada desliga permanentemente o subsistema <em>yvalve/dispatcher</em> da <code>fbclient.dll</code> dentro do processo hospedeiro (<code>lazarus.exe</code>). O <code>TFirebirdMetadataReader</code> previne esse problema mantendo uma referência permanente ativa via <code>InitialiseIBase60</code> durante a sessão da IDE e limpando o ponteiro <code>ibase60dyn.fb_shutdown</code>.
+          </p>
+        </div>
+
+        <div class="callout">
+          <div class="callout-title">2. Semântica de Linha do TSourceEditor.InsertLine &amp; Auto-Reparo</div>
+          <p>
+            Na implementação interna do Lazarus (<code>sourceeditor.pp</code>), <code>InsertLine(StartLine, NewText)</code> insere o bloco <strong>antes</strong> de <code>StartLine</code>. Por isso, ao inserir uma nova classe após o término de uma seção <code>type</code> (<code>LLastTypeSection.EndPos</code>, posicionada na linha do último <code>end;</code>), o <code>TIDECodeInjector</code> utiliza <code>LCaret.Y + 1</code>. Adicionalmente, a rotina <code>TryRepairMisplacedClassInEditor</code> detecta e corrige automaticamente caso uma classe tenha sido aninhada acidentalmente antes do <code>end;</code> de um formulário.
+          </p>
+        </div>
+
+        <div class="callout">
+          <div class="callout-title">3. Colunas CHARACTER SET NONE em Bancos Legados Migrados para Firebird 5.0</div>
+          <p>
+            Tabelas criadas originalmente com <code>CHARACTER SET NONE</code> podem retornar campos sem transliteração quando conectadas em <code>UTF8</code>. O <code>TFirebirdMetadataReader</code> habilita <code>UseConnectionCharSetIfNone := True</code> e realiza <code>CAST</code> explícito de metadados textuais e descrições <code>BLOB</code>, garantindo leitura rápida em única viagem de rede sem abrir centenas de cursores de BLOB.
+          </p>
+        </div>
+      </section>
+
+      <!-- RODAPÉ TÉCNICO -->
+      <footer class="doc-footer">
+        <span>LazClassArchitect 1.0 &mdash; Extensão Lazarus IDE &amp; Firebird 5.0</span>
+        <span>Documento HTML autocontido otimizado para exportação A4 PDF</span>
+      </footer>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btnTheme = document.getElementById("btnThemeToggle");
+      const btnPrint = document.getElementById("btnExportPdf");
+
+      function getEffectiveTheme() {
+        const explicit = root.getAttribute("data-theme");
+        if (explicit === "dark" || explicit === "light") {
+          return explicit;
+        }
+        return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+
+      function syncThemeButtonLabel() {
+        if (!btnTheme) return;
+        const current = getEffectiveTheme();
+        btnTheme.textContent = current === "dark" ? "Tema Claro" : "Tema Escuro";
+      }
+
+      if (btnTheme) {
+        btnTheme.addEventListener("click", function () {
+          const next = getEffectiveTheme() === "dark" ? "light" : "dark";
+          root.setAttribute("data-theme", next);
+          try {
+            localStorage.setItem("lazclassarchitect-doc-theme", next);
+          } catch (e) {}
+          syncThemeButtonLabel();
+        });
+      }
+
+      if (btnPrint) {
+        btnPrint.addEventListener("click", function () {
+          window.print();
+        });
+      }
+
+      try {
+        const saved = localStorage.getItem("lazclassarchitect-doc-theme");
+        if (saved === "dark" || saved === "light") {
+          root.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+
+      syncThemeButtonLabel();
+    })();
+  </script>
+</body>
+</html>
